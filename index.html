@@ -524,8 +524,10 @@ body{overflow-x:hidden;max-width:100%}
 .awn nav button{display:inline-flex;align-items:center;height:28px;font-size:clamp(12.5px,3.7vw,16px);line-height:1;padding:0 clamp(8px,2.6vw,14px)}
 /* home / house: fit the screen, centred, nothing clipped */
 #top.hero{padding-top:var(--hh)}
-#house{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - var(--hh));min-height:calc(100svh - var(--hh));padding:12px 6vw}
-.hs{margin-block:auto;width:min(100%,max(150px,calc((100vh - var(--hh) - 24px - var(--hc,178px)) / var(--hk,.76))));width:min(100%,max(150px,calc((100svh - var(--hh) - 24px - var(--hc,178px)) / var(--hk,.76))))}
+#house{display:flex;flex-direction:column;justify-content:flex-start;min-height:calc(100vh - var(--hh));min-height:calc(100svh - var(--hh));padding:20px 6vw 0}
+.hs{margin:0 auto;width:min(100%,max(150px,calc((100vh - var(--hh) - 24px - var(--hc,178px)) / var(--hk,.76))));width:min(100%,max(150px,calc((100svh - var(--hh) - 24px - var(--hc,178px)) / var(--hk,.76))))}
+/* grass keeps going from the road down to the pink divider, so the background never shows through */
+#house::after{content:"";display:block;position:relative;z-index:1;flex:1 0 0;margin-inline:-6vw;background:#c6e3d9}
 .bd{padding:16px 18px 14px}
 /* room titles sit under each picture, never on top of it */
 .room{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch}
