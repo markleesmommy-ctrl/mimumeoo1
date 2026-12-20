@@ -513,6 +513,51 @@ footer::before{height:3px;width:min(280px,60%);margin:0 auto 20px;background:#ff
 #figma .btc,#figma .btr>.cd{flex:none}
 #figma .btr>.cd{width:min(100%,240px)!important;margin-inline:auto!important}
 }
+/* MOBILE-FIX-START (<768px only; desktop and tablet are untouched) */
+@media (max-width:767px){
+:root{--hh:104px}
+html{scroll-padding-top:calc(var(--hh) + 4px);overflow-x:hidden;max-width:100%}
+body{overflow-x:hidden;max-width:100%}
+/* nav: every button visible, wraps to rows instead of scrolling sideways */
+.awn{align-items:flex-start;padding:calc(6px + env(safe-area-inset-top,0px)) 2.5vw 10px}
+.awn nav{width:100%;flex-wrap:wrap;justify-content:center;overflow:visible;gap:4px 5px;padding:2px 0}
+.awn nav button{display:inline-flex;align-items:center;height:28px;font-size:clamp(12.5px,3.7vw,16px);line-height:1;padding:0 clamp(8px,2.6vw,14px)}
+/* home / house: fit the screen, centred, nothing clipped */
+#top.hero{padding-top:var(--hh)}
+#house{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - var(--hh));min-height:calc(100svh - var(--hh));padding:12px 6vw}
+.hs{margin-block:auto;width:min(100%,max(150px,calc((100vh - var(--hh) - 24px - var(--hc,178px)) / var(--hk,.76))));width:min(100%,max(150px,calc((100svh - var(--hh) - 24px - var(--hc,178px)) / var(--hk,.76))))}
+.bd{padding:16px 18px 14px}
+/* room titles sit under each picture, never on top of it */
+.room{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch}
+.room .rm{position:relative;inset:auto;display:block;width:100%;aspect-ratio:875/420;flex:none}
+.room .lb{position:static;order:2;margin:0;border-radius:0;width:100%;padding:2px 4px 3px;font-size:clamp(11.5px,3.3vw,15px);line-height:1.2;text-align:center;white-space:nowrap;background:var(--w)}
+.room.wide .lb{display:block}
+@media (max-height:500px){:root{--hc:112px}.road{height:56px!important}}
+/* section headings: never break mid-word */
+section h2.tt{font-size:clamp(24px,7.4vw,48px);white-space:nowrap;-webkit-text-stroke:6px #ffffff}
+.sub{font-size:17px;max-width:100%;padding:4px 16px 6px}
+/* keep text and pictures apart in every section */
+.gl{gap:26px;margin-top:28px}
+.cd{min-width:0}
+.ph img,.ph video{max-width:100%}
+.tg{position:static;display:inline-block;margin:0 0 8px 6px;font-size:13px}
+.cap,#figma .bts .cap{white-space:normal;font-size:16px}
+#games .gl{grid-template-columns:minmax(0,1fr)}
+#games .gl>*{grid-column:auto}
+#games .stp .cd{min-width:0}
+#games .stp{overflow:hidden}
+.pbtn{max-width:100%;white-space:normal;text-align:center;justify-content:center}
+.ct{width:100%;max-width:100%}
+.lk{max-width:100%;min-width:0;gap:14px}
+.lk>div{min-width:0}
+.lk b{font-size:21px}
+.lk span{font-size:18px;overflow-wrap:anywhere}
+.lk i{width:52px;height:52px}
+/* video controls: big enough to tap, inside the frame */
+.vct{right:8px;bottom:8px}
+.vph video:fullscreen,.vph video:-webkit-full-screen{object-fit:contain;background:#000}
+}
+/* MOBILE-FIX-END */
 </style></head><body>
 <div class="grain"></div><div class="vig"></div><div id="door" aria-hidden="true"><div class="dp dl"><i class="dw"></i><i class="kn"></i></div><div class="dp dr"><i class="dw"></i><i class="kn"></i></div></div>
 
@@ -791,4 +836,37 @@ if(matchMedia('(pointer:fine)').matches){const t=document.createElement('i');t.c
  const stop=()=>{clearTimeout(rl);rl=setTimeout(()=>{t.classList.remove('clk','drag')},Math.max(0,240-(performance.now()-pt)))};
  addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
  (function l(){const dx=(mx-hx)*.16;hx+=dx;hy+=(my-hy)*.16;tilt+=(Math.max(-22,Math.min(22,dx*1.4))-tilt)*.2;pa+=((t.classList.contains('drag')?-9:0)-pa)*.35;t.style.transform=`translate(${mx-22}px,${my-9}px)`;pi.style.transform=`rotate(${tilt+pa}deg)`;requestAnimationFrame(l)})()}
-</script></body></html>
+</script>
+<script>
+/* MOBILE-FIX-JS-START: tap a video on phones (<768px) to open it in native fullscreen */
+(function(){
+ var mq=window.matchMedia('(max-width:767px)');
+ var fsEl=function(){return document.fullscreenElement||document.webkitFullscreenElement||null};
+ var enter=function(v){
+  v.controls=true;
+  try{
+   if(v.requestFullscreen){var p=v.requestFullscreen();if(p&&p.catch)p.catch(function(){if(v.webkitEnterFullscreen)try{v.webkitEnterFullscreen()}catch(e){}})}
+   else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen();
+   else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();
+   else v.controls=false;
+  }catch(e){v.controls=false}
+  var q=v.play();if(q&&q.catch)q.catch(function(){});
+ };
+ var leave=function(v){v.controls=false;var q=v.play();if(q&&q.catch)q.catch(function(){})};
+ document.addEventListener('click',function(e){
+  if(!mq.matches)return;
+  var t=e.target;if(!t||!t.closest)return;
+  var ph=t.closest('.vph');if(!ph||t.closest('.vct'))return;
+  var v=ph.querySelector('video');if(!v)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  if(fsEl()===v)return;
+  enter(v);
+ },true);
+ ['fullscreenchange','webkitfullscreenchange'].forEach(function(n){document.addEventListener(n,function(){
+  if(!fsEl())document.querySelectorAll('.vph video').forEach(function(v){if(v.controls)leave(v)});
+ })});
+ document.querySelectorAll('.vph video').forEach(function(v){v.addEventListener('webkitendfullscreen',function(){leave(v)})});
+})();
+/* MOBILE-FIX-JS-END */
+</script>
+</body></html>
